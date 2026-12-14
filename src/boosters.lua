@@ -137,7 +137,7 @@ SMODS.Booster {
         },
         group_name = 'Trading Cards!?'
     },
-    weight = 1,
+    weight = 2,
     cost = 4,
     discovered = true,
     draw_hand = true,
@@ -169,7 +169,7 @@ SMODS.Booster {
         },
         group_name = 'Trading Cards!?'
     },
-    weight = 1,
+    weight = 2,
     cost = 4,
     discovered = true,
     draw_hand = true,

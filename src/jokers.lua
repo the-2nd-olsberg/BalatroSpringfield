@@ -178,7 +178,7 @@ SMODS.Joker{
                 amount = amount + 1
             end
             if enhanced == true then
-                SMODS.calculate_effect({message = 'Lizard Queen'}, card)
+                SMODS.calculate_effect({message = 'Hah!'}, card)
             end
         end
     end
@@ -527,7 +527,8 @@ SMODS.Joker {
         name = 'Snowball II',
         text = {
             'Creates a {C:red}Hairball',
-            'when selecting a blind'
+            'when selecting a blind',
+            '{C:inactive}(Must have room)'
         }
     },
     blueprint_compat = true,
@@ -1217,7 +1218,9 @@ SMODS.Joker {
     loc_txt = {
         name = 'Troy McClure',
         text = {
-            'TBC'
+            'Creates {C:attention}#1#{} {C:red}Fish{}',
+            'cards when selecting a blind',
+            '{C:inactive}(Must have room)'
         }
     },
     blueprint_compat = true,
@@ -1231,9 +1234,37 @@ SMODS.Joker {
     pools = { ['SpringfieldJokers'] = true },
     hints = {'Man', 'Washed', 'Famous'},
 
-    in_pool = function(self, args)
-        return false
-    end
+    config = { extra = { cards = 2 } },
+
+    loc_vars = function(self, info_queue, card)
+        info_queue[#info_queue + 1] = G.P_CENTERS['c_simpson_fish']
+        return { vars = { card.ability.extra.cards } }
+    end,
+
+    calculate = function(self, card, context)
+        if context.setting_blind then
+            for i = 1, card.ability.extra.cards do
+                if #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit then
+                    G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
+                    G.E_MANAGER:add_event(Event({
+                        func = (function()
+                            G.E_MANAGER:add_event(Event({
+                                func = function()
+                                    SMODS.add_card {
+                                        key = 'c_simpson_fish'
+                                    }
+                                    G.GAME.consumeable_buffer = 0
+                                    return true
+                                end
+                            }))
+                            return true
+                        end)
+                    }))
+                end
+            end
+            SMODS.calculate_effect({ message = 'Hi!', colour = G.C.RED }, context.blueprint_card or card)
+        end
+    end,
 }
 
 SMODS.Joker {
@@ -4108,7 +4139,7 @@ SMODS.Joker {
     end,
 
     calculate = function (self, card, context)
-        if context.joker_main and next(context.poker_hands[card.ability.extra.type]) then
+        if context.joker_main and next(context.poker_hands[card.ability.extra.type]) and #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit then
             G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
             G.E_MANAGER:add_event(Event({
                 func = (function()
@@ -5803,6 +5834,229 @@ SMODS.Joker {
                     }))
                 end
             }
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'char_boob_lady',
+    loc_txt = {
+        name = 'Boob Lady',
+        text = {
+            'Create a random {C:dark_edition,E:1}Negative{}',
+            '{C:purple}Tarot{} Card when a Joker is sold'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 3,
+    cost = 9,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 11, y = 7 },
+    pools = { ['SpringfieldJokers'] = true },
+    hints = {'Unnamed', 'Helpful', 'Alaska'},
+
+    calculate = function (self, card, context)
+        if context.selling_card and context.card.ability and context.card.ability.set == 'Joker' then
+            G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
+            G.E_MANAGER:add_event(Event({
+                func = (function()
+                    G.E_MANAGER:add_event(Event({
+                        func = function()
+                            SMODS.add_card {
+                                set = 'Tarot',
+                                edition = "e_negative"
+                            }
+                            G.GAME.consumeable_buffer = 0
+                            return true
+                        end
+                    }))
+                    SMODS.calculate_effect({message = "Epiphany!", colour = G.C.PURPLE}, card)
+                    return true
+                end)
+            }))
+            return nil, true
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'char_colin',
+    loc_txt = {
+        name = 'Colin',
+        text = {
+            'Gains {C:red}+#1#{} Mult when played',
+            'hand contains a {C:attention}Full House',
+            '{C:inactive}(Currently{} {C:red}+#2#{} {C:inactive}Mult){}',
+        }
+    },
+    blueprint_compat = true,
+    rarity = 1,
+    cost = 5,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 12, y = 7 },
+    pools = { ['SpringfieldJokers'] = true },
+    hints = {'Irish', 'Musician', 'Dreamy'},
+
+    config = { extra = { mult = 0, mult_gain = 3 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.mult_gain, card.ability.extra.mult } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.before then
+            if next(context.poker_hands["Full House"]) and not context.blueprint then
+                card.ability.extra.mult = card.ability.extra.mult + card.ability.extra.mult_gain
+                return {
+                    message = 'Upgrade!',
+                    colour = G.C.RED
+                }
+            end
+        end
+        if context.joker_main then
+            return {
+                mult = card.ability.extra.mult
+            }
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'henry',
+    loc_txt = {
+        name = 'Henry',
+        text = {
+            'Earn {C:money}$#1#{} if hand scores',
+            'less than {C:attention}#2#%{} of {C:attention}Blind Chips',
+            '{C:inactive}(Currently{} {C:attention}#3#{} {C:inactive}Chips){}',
+        }
+    },
+    blueprint_compat = true,
+    rarity = 1,
+    cost = 7,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 13, y = 7 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { dollars = 5, percent = 33, required = 0 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.dollars, card.ability.extra.percent, card.ability.extra.required } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.after then
+            if hand_chips * mult <= card.ability.extra.required then
+                return {
+                    dollars = card.ability.extra.dollars
+                }
+            end
+        end
+    end,
+
+    update = function(self, card, dt)
+        if G.STAGE == G.STAGES.RUN then
+            card.ability.extra.required = math.floor(G.GAME.blind.chips * (card.ability.extra.percent / 100))
+        else
+            card.ability.extra.required = 0
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'george_harrison',
+    loc_txt = {
+        name = 'George Harrison',
+        text = {
+            'All played cards have a {C:green,E:1}#1# in #2#{}',
+            'chance to give {C:money}$#3#{}'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 1,
+    cost = 6,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 14, y = 7 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { odds = 3, dollars = 1 } },
+
+    loc_vars = function(self, info_queue, card)
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, "harrison")
+        return { vars = { numerator, denominator, card.ability.extra.dollars } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.other_card and context.individual and context.cardarea == G.play and SMODS.pseudorandom_probability(card, "harrison", 1, card.ability.extra.odds) then
+            return { 
+                dollars = card.ability.extra.dollars, 
+            }
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'lady_gaga',
+    loc_txt = {
+        name = 'Lady Gaga',
+        text = {
+            '{C:chips}#4##1#{} Chips',
+            'Gains {C:chips}+#2#{} Chips every',
+            '{C:attention}#3#{} hands played'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 1,
+    cost = 3,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 15, y = 7 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { chips = -50, chip_gain = 10, hands = 2, sign = '', counter = 0 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.chips, card.ability.extra.chip_gain, card.ability.extra.hands, card.ability.extra.sign } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.joker_main then
+            return {
+                chips = card.ability.extra.chips
+            } 
+        end
+        if context.after and context.main_eval and not context.blueprint then
+            card.ability.extra.counter = card.ability.extra.counter + 1
+            if card.ability.extra.counter == card.ability.extra.hands then
+                card.ability.extra.counter = 0
+                card.ability.extra.chips = card.ability.extra.chips + card.ability.extra.chip_gain
+                return {
+                    message = 'Upgrade!',
+                    colour = G.C.BLUE
+                }
+            end
+        end
+    end,
+
+    update = function(self, card, dt)
+        if card.ability.extra.chips < 0 then
+            card.ability.extra.sign = ''
+        else
+            card.ability.extra.sign = '+'
         end
     end
 }

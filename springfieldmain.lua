@@ -59,6 +59,7 @@ SIMPSON_CONSUMEABLES_USED = 0
 SIMPSONS_FOOL_VARIABLE = nil
 G_C_SIMPSONS_TRADING_CARD = "e1841d"
 SIMPSONS_KANG_SUIT = 'Hearts'
+FATOV_ACTIVE = false
 
 local oldstartrun = Game.start_run
 function Game:start_run(args)
@@ -68,6 +69,7 @@ function Game:start_run(args)
     SIMPSONS_FOOL_VARIABLE = nil
     SIMPSON_CONSUMEABLES_USED = 0
     SIMPSONS_KANG_SUIT = 'Hearts'
+    FATOV_ACTIVE = false
     return g
 end
 
@@ -94,5 +96,13 @@ SMODS.current_mod.calculate = function(self, context)
     end
     if context.end_of_round and context.game_over == false and context.main_eval then
       SIMPSONS_KANG_SUIT = pseudorandom_element(SMODS.Suits, 'kang').key
+    end
+    if FATOV_ACTIVE then
+        if context.end_of_round and context.game_over == false and context.main_eval then
+            for k, v in pairs(G.GAME.probabilities) do
+                G.GAME.probabilities[k] = v / 2
+            end
+            FATOV_ACTIVE = false
+        end
     end
 end

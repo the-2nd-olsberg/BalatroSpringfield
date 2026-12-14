@@ -861,7 +861,7 @@ SMODS.Joker {
         text = {
             'Gains {C:chips}+#1#{} Chips when a',
             '{V:1}Simpsons Trading Card{} is used',
-            'or {C:chips}+#3#{} Chips when a {C:red}Duff{}',
+            'or {C:chips}+#3#{} Chips when a {C:red}Fish{}',
             '{C:red}Card{} is used',
             '{C:inactive}(Currently{}{C:chips} +#2#{} {C:inactive}Chips){}',
         }
@@ -879,13 +879,13 @@ SMODS.Joker {
 
     config = { extra = { chips = 0, chips_gain = 5, chips_gain_duff = 15 } },
     loc_vars = function(self, info_queue, card)
-        info_queue[#info_queue + 1] = G.P_CENTERS['c_simpson_duff']
+        info_queue[#info_queue + 1] = G.P_CENTERS['c_simpson_fish']
         return { vars = { card.ability.extra.chips_gain, card.ability.extra.chips, card.ability.extra.chips_gain_duff, colours = { HEX(G_C_SIMPSONS_TRADING_CARD)} } }
     end,
 
     calculate = function(self, card, context)
         if context.using_consumeable and context.consumeable.config.center.set == 'SimpsonsTrading' and not context.blueprint then
-            if context.consumeable.config.center.key == 'c_simpson_duff' then
+            if context.consumeable.config.center.key == 'c_simpson_fish' then
                 card.ability.extra.chips = card.ability.extra.chips + card.ability.extra.chips_gain_duff
                 return {
                     message = 'Upgrade!',
@@ -1345,6 +1345,343 @@ SMODS.Joker {
                     dollars = card.ability.extra.dollars
                 }
             end
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'cool_lisa',
+    loc_txt = {
+        name = 'Cool Lisa',
+        text = {
+            'When {C:attention}Blind{} is selected, destroy',
+            'Joker to the right and gain {C:chips}+#1#{}',
+            'Chips per {C:money}${} of sell value',
+            '{C:inactive}(Currently{}{C:chips} +#2#{} {C:inactive}Chips){}',
+        }
+    },
+    blueprint_compat = true,
+    rarity = 2,
+    cost = 6,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsDups',
+    pos = { x = 1, y = 7 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { chip_gain = 10, chips = 0 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.chip_gain, card.ability.extra.chips } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.setting_blind and not context.blueprint then
+            local my_pos = nil
+            for i = 1, #G.jokers.cards do
+                if G.jokers.cards[i] == card then
+                    my_pos = i
+                    break
+                end
+            end
+            if my_pos and G.jokers.cards[my_pos + 1] and not SMODS.is_eternal(G.jokers.cards[my_pos + 1], card) and not G.jokers.cards[my_pos + 1].getting_sliced then
+                local sliced_card = G.jokers.cards[my_pos + 1]
+                sliced_card.getting_sliced = true
+                G.GAME.joker_buffer = G.GAME.joker_buffer - 1
+                G.E_MANAGER:add_event(Event({
+                    func = function()
+                        G.GAME.joker_buffer = 0
+                        card.ability.extra.chips = card.ability.extra.chips + sliced_card.sell_cost * card.ability.extra.chip_gain
+                        card:juice_up(0.8, 0.8)
+                        sliced_card:start_dissolve({ HEX("57ecab") }, nil, 1.6)
+                        play_sound('slice1', 0.96 + math.random() * 0.08)
+                        return true
+                    end
+                }))
+                return {
+                    message = localize { type = 'variable', key = 'a_chips', vars = { card.ability.extra.chips + sliced_card.sell_cost * card.ability.extra.chip_gain } },
+                    colour = G.C.CHIPS,
+                    no_juice = true
+                }
+            end
+        end
+        if context.joker_main then
+            return {
+                chips = card.ability.extra.chips
+            }
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'lisa_ice',
+    loc_txt = {
+        name = 'Lisa on Ice',
+        text = {
+            '{C:attention}Steel{} Cards give {X:red,C:white}X#1#{}',
+            'Mult when scored'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 2,
+    cost = 6,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsDups',
+    pos = { x = 2, y = 7 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { xmult = 1.3 } },
+
+    loc_vars = function(self, info_queue, card)
+        info_queue[#info_queue + 1] = G.P_CENTERS['m_steel']
+        return { vars = { card.ability.extra.xmult } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.individual and context.cardarea == G.play and context.other_card.config.center.key == 'm_steel' then
+            return {
+                xmult = card.ability.extra.xmult
+            }
+        end
+    end,
+
+    in_pool = function(self, args)
+        for _, playing_card in ipairs(G.playing_cards or {}) do
+            if SMODS.has_enhancement(playing_card, 'm_steel') then
+                return true
+            end
+        end
+        return false
+    end
+}
+
+SMODS.Joker {
+    key = 'jake_boyman',
+    loc_txt = {
+        name = 'Jake Boyman',
+        text = {
+            'Retrigger {C:attention}Kings{} whether',
+            'played or held in hand',
+            '{C:attention}Debuff{} Queens'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 3,
+    cost = 6,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsDups',
+    pos = { x = 3, y = 7 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = {  } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.setting_blind and not context.blueprint then
+            for k, v in pairs(G.playing_cards) do
+                if v:get_id() == 12 then
+                    SMODS.debuff_card(v, true, "boyman_debuff")
+                end
+            end
+        end
+        if context.end_of_round and context.game_over == false and context.main_eval and not context.blueprint then
+            for k, v in pairs(G.playing_cards) do
+                if v:get_id() == 12 then
+                    SMODS.debuff_card(v, false, "boyman_debuff")
+                end
+            end
+        end
+        if context.repetition and context.cardarea == G.play and context.other_card:get_id() == 13 then
+            return {
+                repetitions = 1
+            }
+        end
+        if context.repetition and context.cardarea == G.hand and context.other_card:get_id() == 13 and (next(context.card_effects[1]) or #context.card_effects > 1) then
+            return {
+                repetitions = 1
+            }
+        end
+    end,
+
+    add_to_deck = function(self, card, from_debuff)
+        for k, v in pairs(G.playing_cards) do
+            if v:get_id() == 12 then
+                SMODS.debuff_card(v, true, "boyman_debuff")
+            end
+        end
+    end,
+
+    remove_from_deck = function(self, card, from_debuff)
+        for k, v in pairs(G.playing_cards) do
+            if v:get_id() == 12 then
+                SMODS.debuff_card(v, false, "boyman_debuff")
+            end
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'president_lisa',
+    loc_txt = {
+        name = 'President Lisa',
+        text = {
+            'Earn between {C:money}-$#1#{} and',
+            '{C:money}$#2#{} at the end of the round'
+        }
+    },
+    blueprint_compat = false,
+    rarity = 1,
+    cost = 6,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsDups',
+    pos = { x = 4, y = 7 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { dollar_min = 5, dollar_max = 8 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.dollar_min, card.ability.extra.dollar_max } }
+    end,
+
+    calc_dollar_bonus = function(self, card)
+        return pseudorandom('debt', -card.ability.extra.dollar_min, card.ability.extra.dollar_max)
+    end
+}
+
+SMODS.Joker {
+    key = 'lizard_queen',
+    loc_txt = {
+        name = 'The Lizard Queen',
+        text = {
+            '{C:chips}+#1#{} Chips',
+            '{C:chips}-#2#{} Chips when a {V:1}Simpsons',
+            '{V:1}Trading Card{} is used'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 2,
+    cost = 7,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsDups',
+    pos = { x = 5, y = 7 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { chips = 150, chip_loss = 10 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.chips, card.ability.extra.chip_loss, colours = { HEX(G_C_SIMPSONS_TRADING_CARD)} } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.joker_main then
+            return {
+                chips = card.ability.extra.chips
+            }
+        end
+        if context.using_consumeable and context.consumeable.config.center.set == 'SimpsonsTrading' and not context.blueprint then
+            card.ability.extra.chips = card.ability.extra.chips - card.ability.extra.chip_loss
+            if card.ability.extra.chips <= 0 then
+                card:remove()
+                return {message = "Overdose!"}
+            end
+            return {
+                message = "-10",
+                colour = G.C.CHIPS
+            }
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'death_tome_lisa',
+    loc_txt = {
+        name = 'Death Tome Lisa',
+        text = {
+            'Gains {C:red}+#1#{} Mult when a',
+            '{V:1}Simpsons Trading Card{} is sold',
+            '{C:inactive}(Currently{}{C:red} +#2#{} {C:inactive}Mult){}',
+        }
+    },
+    blueprint_compat = true,
+    rarity = 1,
+    cost = 5,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = false,
+    atlas = 'SimpsDups',
+    pos = { x = 1, y = 8 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { mult_gain = 3, mult = 0 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.mult_gain, card.ability.extra.mult, colours = { HEX(G_C_SIMPSONS_TRADING_CARD)} } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.selling_card and context.card.ability and context.card.config.center.set == 'SimpsonsTrading' and not context.blueprint then
+            card.ability.extra.mult = card.ability.extra.mult + card.ability.extra.mult_gain
+            return {
+                message = 'Upgrade!'
+            }
+        end
+        if context.joker_main then
+            return {
+                mult = card.ability.extra.mult,
+            }
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'lisa_the_greek',
+    loc_txt = {
+        name = 'Lisa the Greek',
+        text = {
+            'Lose {C:money}$#1#{} and gain {C:chips}+#2#{}',
+            'Chips when {C:attention}Selecting Blind',
+            '{C:inactive}(Currently{}{C:chips} +#3#{} {C:inactive}Chips){}',
+        }
+    },
+    blueprint_compat = true,
+    rarity = 1,
+    cost = 5,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsDups',
+    pos = { x = 2, y = 8 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { dollars = 2, chip_gain = 10, chips = 0 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.dollars, card.ability.extra.chip_gain, card.ability.extra.chips } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.setting_blind then
+            card.ability.extra.chips = card.ability.extra.chips + card.ability.extra.chip_gain
+            return {
+                dollars = -card.ability.extra.dollars
+            }
+        end
+        if context.joker_main then
+            return {
+                chips = card.ability.extra.chips
+            }
         end
     end
 }
