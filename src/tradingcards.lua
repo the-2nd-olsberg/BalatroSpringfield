@@ -639,9 +639,9 @@ SMODS.Consumable {
     key = '77X42',
     loc_txt = {
         name = '77X42',
-        text = {
-            'Destroy {C:attention}#1#{} random card and',
-            'make up to {C:attention}#2#{} cards {C:green}Green{}'
+        text = { 
+            'Make up to {C:attention}#2#{} random',
+            'cards {C:green}Green{}'
         }
     },
     set = 'SimpsonsTrading',
@@ -654,30 +654,6 @@ SMODS.Consumable {
         return { vars = { card.ability.extra.destroy, card.ability.extra.cards } }
     end,
     use = function(self, card, area, copier)
-        local used_tarot = copier or card
-        local card_to_destroy = pseudorandom_element(G.hand.cards, 'random_destroy')
-        G.E_MANAGER:add_event(Event({
-            trigger = 'after',
-            delay = 0.4,
-            func = function()
-                play_sound('tarot1')
-                used_tarot:juice_up(0.3, 0.5)
-                return true
-            end
-        }))
-        SMODS.destroy_cards(card_to_destroy)
-        local pozes = {0, 0}
-        G.E_MANAGER:add_event(Event({
-                trigger = 'after',
-                delay = 0.4,
-                func = function()
-                    for i = 1, card.ability.extra.cards do
-                        pozes[i] = pseudorandom('saxxy', 1, #G.hand.cards)
-                    end
-                    return true
-                end
-            }))
-
         for i = 1, #pozes do
             G.E_MANAGER:add_event(Event({
                 trigger = 'after',
