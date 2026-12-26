@@ -322,7 +322,7 @@ SMODS.Joker {
     end
 }
 
-SMODS.Joker {
+--[[ SMODS.Joker {
     key = 'graggle',
     loc_txt = {
         name = 'Graggle Simpson',
@@ -353,7 +353,7 @@ SMODS.Joker {
             end
         end
     end
-}
+} ]]
 
 --[[
 SMODS.Joker {
