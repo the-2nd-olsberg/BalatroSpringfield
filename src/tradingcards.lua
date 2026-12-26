@@ -648,12 +648,16 @@ SMODS.Consumable {
     atlas = 'SimpsTrading',
     pos = { x = 3, y = 3 },
     discovered = true,
-    config = { extra = { destroy = 1, cards = 2 } },
+    config = { extra = { cards = 2 } },
     loc_vars = function(self, info_queue, card)
         info_queue[#info_queue + 1] = G.P_CENTERS['m_simpson_green']
         return { vars = { card.ability.extra.destroy, card.ability.extra.cards } }
     end,
     use = function(self, card, area, copier)
+        local pozes = {}
+        for i = 1, card.ability.extra.cards do
+            table.insert(pozes, pseudorandom('77x42', 1, #G.hand.cards ))
+        end
         for i = 1, #pozes do
             G.E_MANAGER:add_event(Event({
                 trigger = 'after',
@@ -669,7 +673,7 @@ SMODS.Consumable {
         delay(0.2)
         for i = 1, #pozes do
             G.E_MANAGER:add_event(Event({
-                trigger = 'after',
+                trigger = 'before',
                 delay = 0.1,
                 func = function()
                     G.hand.cards[pozes[i]]:set_ability('m_simpson_green', nil, true)

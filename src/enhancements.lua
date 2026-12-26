@@ -72,15 +72,15 @@ SMODS.Enhancement {
         name = "Green Card",
         text = {
             "{X:red,C:white}X#3#{} Mult and {C:green}#1# in #2#{} chance",
-            "to infect a random card in hand",
-            "when scored",
+            "to infect a random card in",
+            "hand when scored",
             "{X:red,C:white}X#4#{} Mult",
             "when held in hand"
         }
     },
     atlas = 'SimpsEnhance',
     pos = { x = 3, y = 0 },
-    config = { extra = { xmult_good = 1.3, xmult_bad = 0.7, odds = 3 } },
+    config = { extra = { xmult_good = 1.8, xmult_bad = 0.7, odds = 3 } },
     loc_vars = function(self, info_queue, card)
         local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, 'infect')
         return { vars = { numerator, denominator, card.ability.extra.xmult_bad, card.ability.extra.xmult_good } }

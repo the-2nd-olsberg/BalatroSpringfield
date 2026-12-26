@@ -21,7 +21,7 @@ SMODS.Joker {
     eternal_compat = true,
     perishable_compat = true,
     atlas = 'SimpsJokers',
-    pos = { x = 0, y = 0 },
+    pos = { x = 14, y = 0 },
     pools = { ['SpringfieldJokers'] = true },
 
     config = { extra = { perp = '???', hints = {'???', '???', '???'}, xmult = 3, real_perp = nil, found = false, real_hints = {}, shop_size = 1 } },
@@ -160,7 +160,6 @@ SMODS.Joker {
     pos = { x = 17, y = 1 },
     soul_pos = { x = 17, y = 3 },
 
-
     config = { extra = { xmult = 1.5 } },
 
     loc_vars = function(self, info_queue, card)
@@ -200,7 +199,6 @@ SMODS.Joker {
     atlas = 'SimpsJokers',
     pos = { x = 18, y = 1 },
     soul_pos = { x = 18, y = 3 },
-
 
     config = { extra = { xmult_part = 0.7, odds = 2, tags = 3 } },
 
@@ -263,7 +261,6 @@ SMODS.Joker {
     atlas = 'SimpsJokers',
     pos = { x = 19, y = 1 },
 
-
     config = { extra = { xmult_gain = 0.6 } },
 
     loc_vars = function(self, info_queue, card)
@@ -324,3 +321,66 @@ SMODS.Joker {
         end
     end
 }
+
+SMODS.Joker {
+    key = 'graggle',
+    loc_txt = {
+        name = 'Graggle Simpson',
+        text = {
+            ''
+        }
+    },
+    blueprint_compat = true,
+    rarity = 4,
+    cost = 1,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 20, y = 1 },
+
+    config = { extra = { odds = 3 } },
+
+    loc_vars = function(self, info_queue, card)
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, "gumbly")
+        return { vars = { numerator, denominator } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.buying_card and not context.blueprint and context.card.ability and context.card.ability.set ~= 'Voucher' and context.card.ability.set ~= 'Booster' then
+            if SMODS.pseudorandom_probability(card, "gumbly", 1, card.ability.extra.odds) then
+                SMODS.copy_card(context.card)
+            end
+        end
+    end
+}
+
+--[[
+SMODS.Joker {
+    key = '',
+    loc_txt = {
+        name = '',
+        text = {
+            ''
+        }
+    },
+    blueprint_compat = true,
+    rarity = 4,
+    cost = 1,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 0, y = 0 },
+
+    config = { extra = {  } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = {  } }
+    end,
+
+    calculate = function (self, card, context)
+    
+    end
+}
+]]

@@ -1642,7 +1642,7 @@ SMODS.Joker {
     cost = 6,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 5, y = 7 },
     pools = { ['SpringfieldJokers'] = true },
@@ -1738,9 +1738,9 @@ SMODS.Joker {
     loc_txt = {
         name = 'Comic Book Guy',
         text = {
-            'All Jokers with an {C:attention}Edition{} gain',
+            'All Jokers with an {C:dark_edition,E:1}Edition{} gain',
             '{C:money}$#1#{} in sell value at the end of the round',
-            'All scored cards with an {C:attention}Edition{} give {C:money}$#2#{}',
+            'All scored cards with an {C:dark_edition,E:1}Edition{} give {C:money}$#2#{}',
         }
     },
     blueprint_compat = true,
@@ -1978,7 +1978,7 @@ SMODS.Joker {
     cost = 5,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 2, y = 9 },
     pools = { ['SpringfieldJokers'] = true },
@@ -2091,7 +2091,7 @@ SMODS.Joker {
     cost = 6,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 5, y = 9 },
     pools = { ['SpringfieldJokers'] = true },
@@ -2246,7 +2246,7 @@ SMODS.Joker {
     cost = 5,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 8, y = 1 },
     pools = { ['SpringfieldJokers'] = true },
@@ -2452,7 +2452,7 @@ SMODS.Joker {
     cost = 5,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 7, y = 2 },
     pools = { ['SpringfieldJokers'] = true },
@@ -2494,7 +2494,7 @@ SMODS.Joker {
     cost = 6,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 8, y = 2 },
     pools = { ['SpringfieldJokers'] = true },
@@ -2554,17 +2554,42 @@ SMODS.Joker {
     calculate = function (self, card, context)
         if context.joker_main then
             if next(context.poker_hands[card.ability.extra.hand]) then
-                card.ability.extra.hand = pseudorandom_element(G.handlist, 'mother!')
+                local _poker_hands = {}
+                for handname, _ in pairs(G.GAME.hands) do
+                    if SMODS.is_poker_hand_visible(handname) and handname ~= card.ability.extra.hand then
+                        _poker_hands[#_poker_hands + 1] = handname
+                    end
+                end
+                card.ability.extra.hand = pseudorandom_element(_poker_hands,
+                    (card.area and card.area.config.type == 'title') and 'vremade_false_to_do' or 'vremade_to_do')
                 return {
                     xmult = card.ability.extra.xmult_good
                 }
             else
-                card.ability.extra.hand = pseudorandom_element(G.handlist, 'mother!')
+                local _poker_hands = {}
+                for handname, _ in pairs(G.GAME.hands) do
+                    if SMODS.is_poker_hand_visible(handname) and handname ~= card.ability.extra.hand then
+                        _poker_hands[#_poker_hands + 1] = handname
+                    end
+                end
+                card.ability.extra.hand = pseudorandom_element(_poker_hands,
+                    (card.area and card.area.config.type == 'title') and 'vremade_false_to_do' or 'vremade_to_do')
                 return {
                     xmult = card.ability.extra.xmult_bad
                 }
             end
         end
+    end,
+
+    set_ability = function(self, card, initial, delay_sprites)
+        local _poker_hands = {}
+        for handname, _ in pairs(G.GAME.hands) do
+            if SMODS.is_poker_hand_visible(handname) and handname ~= card.ability.extra.hand then
+                _poker_hands[#_poker_hands + 1] = handname
+            end
+        end
+        card.ability.extra.hand = pseudorandom_element(_poker_hands,
+            (card.area and card.area.config.type == 'title') and 'vremade_false_to_do' or 'vremade_to_do')
     end
 }
 
@@ -2583,7 +2608,7 @@ SMODS.Joker {
     cost = 6,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 10, y = 2 },
     pools = { ['SpringfieldJokers'] = true },
@@ -3032,7 +3057,7 @@ SMODS.Joker {
     cost = 6,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 9, y = 4 },
     pools = { ['SpringfieldJokers'] = true },
@@ -3074,7 +3099,7 @@ SMODS.Joker {
         name = 'Disco Stu',
         text = {
             '{C:chips}+#1#{} Chips for every card',
-            'in your {C:attention}deck{} with an {C:purple}Edition',
+            'in your {C:attention}deck{} with an {C:dark_edition,E:1}Edition',
             '{C:inactive}(Currently{} {C:chips}+#2#{} {C:inactive}Chips){}',
 
         }
@@ -3331,7 +3356,7 @@ SMODS.Joker {
     cost = 6,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 10, y = 5 },
     pools = { ['SpringfieldJokers'] = true },
@@ -3375,7 +3400,7 @@ SMODS.Joker {
     cost = 5,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 6, y = 6 },
     pools = { ['SpringfieldJokers'] = true },
@@ -3430,7 +3455,7 @@ SMODS.Joker {
     cost = 6,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 7, y = 6 },
     pools = { ['SpringfieldJokers'] = true },
@@ -3872,7 +3897,7 @@ SMODS.Joker {
     cost = 1,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 6, y = 8 },
     pools = { ['SpringfieldJokers'] = true },
@@ -3909,7 +3934,7 @@ SMODS.Joker {
     cost = 6,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 7, y = 8 },
     pools = { ['SpringfieldJokers'] = true },
@@ -3953,7 +3978,7 @@ SMODS.Joker {
     cost = 9,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 8, y = 8 },
     pools = { ['SpringfieldJokers'] = true },
@@ -5027,7 +5052,7 @@ SMODS.Joker {
     cost = 6,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = flase,
     atlas = 'SimpsJokers',
     pos = { x = 13, y = 3 },
     pools = { ['SpringfieldJokers'] = true },
@@ -5341,7 +5366,7 @@ SMODS.Joker {
     cost = 8,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 15, y = 4 },
     pools = { ['SpringfieldJokers'] = true },
@@ -5897,7 +5922,7 @@ SMODS.Joker {
     cost = 5,
     discovered = true,
     eternal_compat = true,
-    perishable_compat = true,
+    perishable_compat = false,
     atlas = 'SimpsJokers',
     pos = { x = 12, y = 7 },
     pools = { ['SpringfieldJokers'] = true },
@@ -6057,6 +6082,482 @@ SMODS.Joker {
             card.ability.extra.sign = ''
         else
             card.ability.extra.sign = '+'
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'mr_bergstrom',
+    loc_txt = {
+        name = 'Mr. Bergstrom',
+        text = {
+            'Earn {C:money}$#1#{} at the end of the',
+            'round if you play a {C:attention}#2#',
+            '{C:inactive}(Changes at the end of the round)'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 1,
+    cost = 4,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 11, y = 8 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { dollars = 5, active = false, hand = 'Pair' } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.dollars, card.ability.extra.hand } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.joker_main then
+            if next(context.poker_hands[card.ability.extra.hand]) then
+                card.ability.extra.active = true
+            else
+                card.ability.extra.active = false
+            end
+        end
+        if context.end_of_round and context.game_over == false and context.main_eval and not context.blueprint then
+            local _poker_hands = {}
+            for handname, _ in pairs(G.GAME.hands) do
+                if SMODS.is_poker_hand_visible(handname) and handname ~= card.ability.extra.hand then
+                    _poker_hands[#_poker_hands + 1] = handname
+                end
+            end
+            card.ability.extra.hand = pseudorandom_element(_poker_hands, 'vremade_to_do')
+            return {
+                message = localize('k_reset')
+            }
+        end
+    end,
+
+    set_ability = function(self, card, initial, delay_sprites)
+        local _poker_hands = {}
+        for handname, _ in pairs(G.GAME.hands) do
+            if SMODS.is_poker_hand_visible(handname) and handname ~= card.ability.extra.hand then
+                _poker_hands[#_poker_hands + 1] = handname
+            end
+        end
+        card.ability.extra.hand = pseudorandom_element(_poker_hands,
+            (card.area and card.area.config.type == 'title') and 'vremade_false_to_do' or 'vremade_to_do')
+    end,
+
+    calc_dollar_bonus = function(self, card)
+        if card.ability.extra.active then
+            return card.ability.extra.dollars
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'andy',
+    loc_txt = {
+        name = 'Prime Minister Andy',
+        text = {
+            '{C:blue}Common{} Jokers give {X:red,C:white}X#1#{} Mult',
+            '{C:red}Rare{} Jokers give {X:red,C:white}X#2#{} Mult',
+        }
+    },
+    blueprint_compat = true,
+    rarity = 3,
+    cost = 7,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 12, y = 8 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { xmult_common = 0.7, xmult_rare = 2 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.xmult_common, card.ability.extra.xmult_rare } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.other_joker then
+            if (context.other_joker.config.center.rarity == 1 or context.other_joker.config.center.rarity == "Common") then
+                return {
+                    xmult = card.ability.extra.xmult_common
+                }
+            end
+            if (context.other_joker.config.center.rarity == 3 or context.other_joker.config.center.rarity == "Rare") then
+                return {
+                    xmult = card.ability.extra.xmult_rare
+                }
+            end
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'stan_lee',
+    loc_txt = {
+        name = 'Stan Lee',
+        text = {
+            'Played cards with any',
+            '{C:dark_edition,E:1}Edition{} give {X:red,C:white}X#1#{}'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 2,
+    cost = 6,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 13, y = 8 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { xmult = 1.5 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.xmult } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.individual and context.cardarea == G.play and context.other_card and context.other_card.edition then
+            return {
+                xmult = card.ability.extra.xmult
+            }
+        end
+    end,
+
+    in_pool = function(self, args)
+        for _, playing_card in ipairs(G.playing_cards or {}) do
+            if playing_card.edition then
+                return true
+            end
+        end
+        return false
+    end
+}
+
+SMODS.Joker {
+    key = 'geoff_keighley',
+    loc_txt = {
+        name = 'Geoff Keighley',
+        text = {
+            '{X:red,C:white}X#1#{} Mult for every unique',
+            '{C:purple}Tarot{} Card used this run',
+            '{C:inactive}(Currently{} {X:red,C:white}X#2#{} {C:inactive}Mult){}',
+        }
+    },
+    blueprint_compat = true,
+    rarity = 2,
+    cost = 7,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 14, y = 8 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { xmult = 0.2 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.xmult, (card.ability.extra.xmult * #SIMPSONS_TAROTS_USED) + 1 } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.joker_main then
+            return {
+                xmult = (card.ability.extra.xmult * #SIMPSONS_TAROTS_USED) + 1
+            }
+        end
+        if context.using_consumeable and not context.blueprint then
+            if context.consumeable.ability.set == ("Tarot") then
+                return {
+                    message = "X"..(card.ability.extra.xmult * #SIMPSONS_TAROTS_USED) + 1
+                }
+            end
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'hideo_kojima',
+    loc_txt = {
+        name = 'Hideo Kojima',
+        text = {
+            'Earn {C:money}$#1#{} for each {C:blue}Hand{}',
+            'used at the end of the round'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 2,
+    cost = 7,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 15, y = 8 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { dollars = 2 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.dollars } }
+    end,
+
+    calc_dollar_bonus = function(self, card)
+        return G.GAME.current_round.hands_played * card.ability.extra.dollars
+    end
+}
+
+SMODS.Joker {
+    key = 'bomb_defusal',
+    loc_txt = {
+        name = 'Bomb Defusal Robot',
+        text = {
+            'Prevents death if chips scored',
+            'are at least {C:attention}50%{} of required chips',
+            'Creates a {C:attention}random{} Joker and a {V:1}Simpsons',
+            '{V:1}Trading Card{} and {C:red}self destructs',
+            '{C:inactive}(Must have room)'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 2,
+    cost = 7,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 11, y = 9 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = {  } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { colours = {HEX(G_C_SIMPSONS_TRADING_CARD)} } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.end_of_round and context.game_over and context.main_eval then
+            if G.GAME.chips / G.GAME.blind.chips >= 0.5 then
+                G.E_MANAGER:add_event(Event({
+                    func = function()
+                        G.hand_text_area.blind_chips:juice_up()
+                        G.hand_text_area.game_chips:juice_up()
+                        play_sound('tarot1')
+                        card:start_dissolve()
+                        return true
+                    end
+                }))
+                G.E_MANAGER:add_event(Event({
+                    func = function()
+                        SMODS.add_card({ set = 'SpringfieldJokers', legendary = false })
+                        play_sound("timpani")
+                        return true
+                    end
+                }))
+                if #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit then
+                    local types = {'SimpsonsTrading'}
+                    local names = {'Simpsons Trading Card'}
+                    local colours = {HEX(G_C_SIMPSONS_TRADING_CARD)}
+                    local i = pseudorandom('bomb_defusal', 1, #types)
+                    print(types[i])
+                    G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
+                    G.E_MANAGER:add_event(Event({
+                        func = (function()
+                            G.E_MANAGER:add_event(Event({
+                                func = function()
+                                    SMODS.add_card { set = types[i], }
+                                    G.GAME.consumeable_buffer = 0
+                                    return true
+                                end
+                            }))
+                            SMODS.calculate_effect({ message = '+1 '..names[i], colour = colours[i] }, context.blueprint_card or card)
+                            return true
+                        end)
+                    }))
+                end
+                return {
+                    message = 'Too. Much. Pressure.',
+                    saved = 'bomb_defusal',
+                    colour = G.C.RED
+                }
+            end
+        end
+    end,
+}
+
+SMODS.Joker {
+    key = 'char_mr_teeny',
+    loc_txt = {
+        name = 'Mr. Teeny',
+        text = {
+            'This Joker gains {C:chips}+#2#{} Chips',
+            'when each played {C:attention}5{} is scored',
+            '{C:inactive}(Currently{} {C:chips}+#1#{} {C:inactive}Chips){}',
+        }
+    },
+    blueprint_compat = true,
+    rarity = 3,
+    cost = 7,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = false,
+    atlas = 'SimpsJokers',
+    pos = { x = 12, y = 9 },
+    pools = { ['SpringfieldJokers'] = true },
+    hints = {'Monkey', 'Sidekick', 'Small'},
+
+    config = { extra = { chips = 0, chip_mod = 6 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.chips, card.ability.extra.chip_mod } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.individual and context.cardarea == G.play and context.other_card:get_id() == 5 and not context.blueprint then
+            card.ability.extra.chips = card.ability.extra.chips + card.ability.extra.chip_mod
+
+            return {
+                message = localize('k_upgrade_ex'),
+                colour = G.C.CHIPS,
+                message_card = card
+            }
+        end
+        if context.joker_main then
+            return {
+                chips = card.ability.extra.chips
+            }
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'rich_texan',
+    loc_txt = {
+        name = 'Rich Texan',
+        text = {
+            'If {C:attention}first hand{} of the',
+            'round has only {C:attention}1{} card',
+            'destroy it and earn {C:money}$#1#{}'
+        }
+    },
+    blueprint_compat = false,
+    rarity = 2,
+    cost = 7,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 13, y = 9 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { dollars = 6 } },
+
+    loc_vars = function(self, info_queue, card)
+        return { vars = { card.ability.extra.dollars } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.first_hand_drawn then
+            local eval = function() return G.GAME.current_round.hands_played == 0 and not G.RESET_JIGGLES end
+            juice_card_until(card, eval, true)
+        end
+        if context.destroy_card and context.scoring_hand and context.cardarea == G.play and not context.blueprint and G.GAME.current_round.hands_played <= 0 and #context.full_hand == 1 then
+            return {
+                dollars = card.ability.extra.dollars,
+                remove = true
+            }
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'jacques',
+    loc_txt = {
+        name = 'Jacques',
+        text = {
+            '{E:1,C:green}#1# in #2#{} chance to create a',
+            'random {V:1}Simpsons Trading Card{}',
+            'when a {C:attention}Queen{} is scored'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 1,
+    cost = 5,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 14, y = 9 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { odds = 4 } },
+
+    loc_vars = function(self, info_queue, card)
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, "jacques")
+        return { vars = { numerator, denominator, colours = {HEX(G_C_SIMPSONS_TRADING_CARD)} } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.individual and context.cardarea == G.play and
+            #G.consumeables.cards + G.GAME.consumeable_buffer < G.consumeables.config.card_limit then
+            if (context.other_card:get_id() == 12) and SMODS.pseudorandom_probability(card, 'jacques', 1, card.ability.extra.odds) then
+                G.GAME.consumeable_buffer = G.GAME.consumeable_buffer + 1
+                return {
+                    extra = {
+                        message = '+1 Trading Card',
+                        colour = HEX(G_C_SIMPSONS_TRADING_CARD),
+                        message_card = card,
+                        func = function()
+                            G.E_MANAGER:add_event(Event({
+                                func = (function()
+                                    SMODS.add_card {
+                                        set = 'SimpsonsTrading',
+                                    }
+                                    G.GAME.consumeable_buffer = 0
+                                    return true
+                                end)
+                            }))
+                        end
+                    },
+                }
+            end
+        end
+    end
+}
+
+SMODS.Joker {
+    key = 'arnie',
+    loc_txt = {
+        name = 'Arnie Pye',
+        text = {
+            '{E:1,C:green}#1# in #2#{} chance to level up {C:attention}2{}',
+            'random hands when you play a hand'
+        }
+    },
+    blueprint_compat = true,
+    rarity = 1,
+    cost = 6,
+    discovered = true,
+    eternal_compat = true,
+    perishable_compat = true,
+    atlas = 'SimpsJokers',
+    pos = { x = 15, y = 9 },
+    pools = { ['SpringfieldJokers'] = true },
+
+    config = { extra = { odds = 5, hands = 2 } },
+
+    loc_vars = function(self, info_queue, card)
+        local numerator, denominator = SMODS.get_probability_vars(card, 1, card.ability.extra.odds, "arnie_in_the_sky")
+        return { vars = { numerator, denominator } }
+    end,
+
+    calculate = function (self, card, context)
+        if context.before and context.main_eval and SMODS.pseudorandom_probability(card, "arnie_in_the_sky", 1, card.ability.extra.odds) then
+            for i = 1, card.ability.extra.hands do
+                local handy = pseudorandom_element(G.handlist, 'arnie_poops')
+                SMODS.upgrade_poker_hands({hands = {handy}, level_up = 1, from = card})
+            end
         end
     end
 }
