@@ -46,6 +46,14 @@ SMODS.Atlas {
     py = 32
 }
 
+SMODS.Atlas {
+    key = 'balatro',
+    path = 'balatro.png',
+    px = 332,
+    py = 216,
+    prefix_config = { key = false }
+}
+
 assert(SMODS.load_file("src/jokers.lua"))()
 assert(SMODS.load_file("src/jokers_dup.lua"))()
 assert(SMODS.load_file("src/legendaries.lua"))()
